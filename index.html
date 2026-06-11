@@ -3,638 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Football Atlas - FIFA World Cup 2026 Terminal</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Live World Cup Dashboard</title>
     <style>
-        /* ==========================================
-           CORE STYLING RULES & VARIABLE TOKENS
-           ========================================== */
-        :root {
-            --bg-main: #0f172a;
-            --bg-card: #1e293b;
-            --bg-hover: #334155;
-            --accent: #22c55e;
-            --accent-hover: #16a34a;
-            --text-primary: #ffffff;
-            --text-muted: #94a3b8;
-            --border-color: #334155;
-            --live-color: #ef4444;
-            --font-stack: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-        }
-
-        .light-theme {
-            --bg-main: #f8fafc;
-            --bg-card: #ffffff;
-            --bg-hover: #f1f5f9;
-            --text-primary: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background-color: var(--bg-main);
-            color: var(--text-primary);
-            font-family: var(--font-stack);
-            line-height: 1.5;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
-        a { color: inherit; text-decoration: none; }
-        .container { max-width: 1280px; margin: 0 auto; padding: 1.5rem; }
-        .hidden { display: none !important; }
-
-        /* Navigation Bar */
-        .navbar {
-            background-color: var(--bg-card);
-            border-bottom: 1px solid var(--border-color);
-            position: sticky; top: 0; z-index: 100;
-            box-shadow: var(--shadow);
-        }
-        .nav-container {
-            display: flex; justify-content: space-between; align-items: center;
-            max-width: 1280px; margin: 0 auto; padding: 0.75rem 1.5rem;
-        }
-        .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.05em; cursor: pointer; }
-        .logo span { color: var(--accent); }
-        .nav-menu { display: flex; gap: 1.5rem; }
-        .nav-link {
-            font-weight: 500; font-size: 0.95rem; color: var(--text-muted);
-            padding: 0.25rem 0; cursor: pointer; transition: color 0.2s;
-        }
-        .nav-link:hover, .nav-link.active { color: var(--text-primary); border-bottom: 2px solid var(--accent); }
-        .nav-actions { display: flex; gap: 1rem; }
-        .theme-btn, .menu-btn {
-            background: transparent; border: 1px solid var(--border-color); color: var(--text-primary);
-            cursor: pointer; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem;
-            display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
-        }
-        .menu-btn { display: none; }
-
-        /* Dashboard Views layouts */
-        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
-        .page-title-section { margin-bottom: 1.5rem; }
-        .page-title-section h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; }
-        .page-title-section p { color: var(--text-muted); margin-top: 0.25rem; }
-
-        .hero-section {
-            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid var(--border-color); border-radius: 1rem;
-            padding: 3rem 2rem; margin-bottom: 2rem; box-shadow: var(--shadow);
-        }
-        .wc-banner { background: linear-gradient(135deg, #1e3a8a 0%, #020617 100%); }
-        .hero-content h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; }
-        .hero-content p { color: var(--text-muted); font-size: 1.1rem; max-width: 36rem; margin-bottom: 1.5rem; }
-        
-        .badge {
-            display: inline-block; padding: 0.25rem 0.75rem; border-radius: 9999px;
-            font-size: 0.85rem; font-weight: 600; margin-bottom: 1rem;
-            background-color: rgba(34, 197, 94, 0.2); color: var(--accent);
-        }
-        .badge-gold { background-color: rgba(234, 179, 8, 0.2); color: #eab308; }
-
-        .card-section {
-            background-color: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 0.75rem; padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: var(--shadow);
-        }
-        .section-header {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;
-        }
-        .section-header h2 { font-size: 1.2rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
-        .btn-link { color: var(--accent); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
-
-        /* Match Matrix Elements */
-        .matches-list { display: flex; flex-direction: column; gap: 0.75rem; }
-        .match-card {
-            background-color: var(--bg-main); border: 1px solid var(--border-color);
-            border-radius: 0.5rem; padding: 1rem; display: grid; grid-template-columns: 1fr auto 1fr;
-            align-items: center; cursor: pointer; transition: transform 0.2s, background-color 0.2s;
-        }
-        .match-card:hover { transform: translateY(-2px); background-color: var(--bg-hover); }
-        .match-team { display: flex; align-items: center; gap: 0.75rem; }
-        .match-team.home { justify-content: flex-end; text-align: right; }
-        .match-team.away { justify-content: flex-start; text-align: left; }
-        .team-flag-logo { width: 2rem; height: 1.3rem; object-fit: cover; border-radius: 4px; border: 1px solid #334155; }
-        .match-center-score { text-align: center; padding: 0 1.5rem; }
-        .score-row { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.1em; }
-        
-        .match-status-badge { font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px; background-color: var(--bg-hover); color: var(--text-muted); }
-        .match-status-badge.live { background-color: rgba(239, 68, 68, 0.2); color: var(--live-color); animation: pulse 2s infinite; }
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
-
-        /* Forms, inputs, tables */
-        .search-box { position: relative; width: 100%; max-width: 28rem; }
-        .search-box i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-        .search-box input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 0.5rem; color: var(--text-primary); }
-        .search-box input:focus { outline: 2px solid var(--accent); }
-        
-        .filters-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1.5rem; }
-        .filters-wrapper { display: flex; flex-wrap: wrap; gap: 1rem; }
-        .filter-group { flex: 1; min-width: 150px; display: flex; flex-direction: column; gap: 0.25rem; }
-        .filter-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
-        .form-control { padding: 0.5rem; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: 0.25rem; color: var(--text-primary); }
-        
-        .tabs-control-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 0.5rem; margin-bottom: 1.5rem; display: flex; gap: 0.5rem; overflow-x: auto; }
-        .tab-btn { padding: 0.5rem 1rem; background: transparent; border: none; color: var(--text-muted); font-weight: 600; cursor: pointer; border-radius: 0.375rem; white-space: nowrap; }
-        .tab-btn.active { background-color: var(--bg-hover); color: var(--text-primary); }
-
-        .table-responsive { overflow-x: auto; width: 100%; }
-        .table-custom { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
-        .table-custom th, .table-custom td { padding: 0.75rem; border-bottom: 1px solid var(--border-color); }
-        .table-custom th { font-weight: 600; color: var(--text-muted); }
-        .table-custom tbody tr:hover { background-color: var(--bg-hover); }
-
-        .teams-grid-layout, .players-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
-        .profile-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 1.25rem; text-align: center; position: relative; cursor: pointer; }
-        .profile-card img { width: 3.5rem; height: 2.3rem; object-fit: cover; margin-bottom: 1rem; border-radius: 4px; border: 1px solid #334155; }
-        .fav-star-btn { position: absolute; top: 0.75rem; right: 0.75rem; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; }
-        .fav-star-btn.active { color: #eab308; }
-
-        /* Tournament Elimination Brackets */
-        .bracket-outer-scroller { overflow-x: auto; padding: 2rem 0; width: 100%; }
-        .bracket-canvas { display: flex; gap: 3rem; width: max-content; margin: 0 auto; }
-        .bracket-round-column { display: flex; flex-direction: column; justify-content: space-around; gap: 2rem; min-width: 240px; }
-        .bracket-round-column h3 { text-align: center; font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
-        .bracket-match-node { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 0.5rem; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-        .bracket-node-team { display: flex; justify-content: space-between; padding: 0.6rem 0.75rem; font-size: 0.85rem; border-bottom: 1px solid var(--border-color); }
-        .bracket-node-team:last-child { border-bottom: none; }
-        .bracket-node-team.winner { font-weight: 700; border-left: 3px solid var(--accent); }
-
-        /* Modals & Popups */
-        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
-        .modal-content { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 1rem; width: 100%; max-width: 500px; padding: 2rem; position: relative; }
-        .modal-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; }
-
-        .empty-state-text { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 1rem; }
-        .footer { border-top: 1px solid var(--border-color); padding: 2rem 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 4rem; }
-
-        @media (max-width: 968px) {
-            .dashboard-grid { grid-template-columns: 1fr; }
-            .menu-btn { display: flex; }
-            .nav-menu { display: none; position: absolute; top: 100%; left:0; right:0; background-color:var(--bg-card); flex-direction:column; padding:1.5rem; border-bottom:1px solid var(--border-color); gap:1rem; }
-            .nav-menu.show { display: flex; }
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #121212; color: #fff; margin: 0; padding: 20px; }
+        h1 { text-align: center; color: #00ff88; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .group-card { background: #1e1e1e; border-radius: 8px; padding: 15px; border: 1px solid #333; }
+        .group-title { border-bottom: 2px solid #00ff88; padding-bottom: 5px; margin-top: 0; color: #00ff88; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 8px; border-bottom: 1px solid #333; }
+        th { color: #aaa; font-size: 12px; text-transform: uppercase; }
+        .live-pulse { display: inline-block; width: 8px; height: 8px; background: #ff3b30; border-radius: 50%; margin-right: 5px; animate: pulse 1s infinite; }
+        .status-bar { text-align: center; margin-bottom: 20px; color: #888; font-size: 14px; }
     </style>
 </head>
 <body>
 
-    <header class="navbar">
-        <div class="nav-container">
-            <div class="logo" onclick="switchView('home')"><i class="fa-solid fa-earth-americas"></i> WC2026 <span>Atlas</span></div>
-            <nav class="nav-menu" id="navMenu">
-                <span class="nav-link active" data-view="home" onclick="switchView('home')">Home Hub</span>
-                <span class="nav-link" data-view="matches" onclick="switchView('matches')">Match Center</span>
-                <span class="nav-link" data-view="teams" onclick="switchView('teams')">Teams (48)</span>
-                <span class="nav-link" data-view="standings" onclick="switchView('standings')">Group Tables</span>
-                <span class="nav-link" data-view="worldcup" onclick="switchView('worldcup')">Venues</span>
-                <span class="nav-link" data-view="players" onclick="switchView('players')">Stats Center</span>
-                <span class="nav-link" data-view="bracket" onclick="switchView('bracket')">Knockout Tree</span>
-            </nav>
-            <div class="nav-actions">
-                <button id="themeToggle" class="theme-btn" aria-label="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
-                <button id="menuToggle" class="menu-btn" aria-label="Toggle Menu"><i class="fa-solid fa-bars"></i></button>
-            </div>
-        </div>
-    </header>
+    <h1>🏆 Live World Cup Standings</h1>
+    <div class="status-bar"><span class="live-pulse"></span> Auto-updating live from match feeds...</div>
 
-    <main class="container">
-
-        <div id="view-home" class="view-panel">
-            <section class="hero-section wc-banner">
-                <div class="hero-content">
-                    <span class="badge badge-gold"><i class="fa-solid fa-trophy"></i> LIVE TOURNAMENT MODE</span>
-                    <h1>FIFA World Cup 2026</h1>
-                    <p>Track live matches, real-time scores, and the historical 48-team progression matrix across Canada, Mexico, and the United States.</p>
-                </div>
-            </section>
-
-            <div class="dashboard-grid">
-                <div class="dashboard-main">
-                    <section class="card-section">
-                        <div class="section-header">
-                            <h2><i class="fa-solid fa-circle-dot" style="color:var(--live-color)"></i> Live Group Matches</h2>
-                            <span id="refreshTimer" style="font-size:0.8rem; color:var(--text-muted);">Syncing live scores...</span>
-                        </div>
-                        <div id="liveMatchesContainer" class="matches-list"></div>
-                    </section>
-                    <section class="card-section">
-                        <div class="section-header">
-                            <h2><i class="fa-regular fa-calendar"></i> Next Featured Fixtures</h2>
-                            <span class="btn-link" onclick="switchView('matches')">Full Schedule</span>
-                        </div>
-                        <div id="upcomingMatchesContainer" class="matches-list"></div>
-                    </section>
-                </div>
-                <div class="dashboard-sidebar">
-                    <section class="card-section">
-                        <div class="section-header"><h2><i class="fa-solid fa-star" style="color:#eab308;"></i> Bookmarked</h2></div>
-                        <div id="favoritesContainer"><p class="empty-state-text">Star teams on the index to track them here.</p></div>
-                    </section>
-                    <section class="card-section">
-                        <div class="section-header"><h2><i class="fa-solid fa-fire"></i> Golden Boot Race</h2></div>
-                        <div id="topScorersContainer"></div>
-                    </section>
-                </div>
-            </div>
-        </div>
-
-        <div id="view-matches" class="view-panel hidden">
-            <section class="page-title-section">
-                <h1>Tournament Schedule & Live Matrix</h1>
-                <p>Filter through live group rounds and upcoming elimination milestones.</p>
-            </section>
-            <section class="filters-card">
-                <div class="filters-wrapper">
-                    <div class="filter-group">
-                        <label>Stage Filter</label>
-                        <select id="statusFilter" class="form-control" onchange="renderMatchesCenter()">
-                            <option value="all">All Statuses</option>
-                            <option value="LIVE">Live Engines</option>
-                            <option value="SCHEDULED">Scheduled Fixtures</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-            <div id="matchesMainContainer" class="matches-list"></div>
-        </div>
-
-        <div id="view-teams" class="view-panel hidden">
-            <section class="page-title-section">
-                <h1>Qualified Nations Tracker (48 Teams)</h1>
-                <p>Explore the expanded roster of competing federations organized by structural allocation profiles.</p>
-                <div class="search-box" style="margin-top:1rem;">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="teamSearchInput" placeholder="Search country name or group..." oninput="renderTeamsMatrix()">
-                </div>
-            </section>
-            <div id="teamsGrid" class="teams-grid-layout"></div>
-        </div>
-
-        <div id="view-standings" class="view-panel hidden">
-            <section class="page-title-section">
-                <h1>Expanded Group Standings</h1>
-                <p>Live calculated metrics for groups A through L (Top 2 + 8 best 3rd-place teams move to Round of 32).</p>
-            </section>
-            <div class="tabs-control-card" id="groupTabsContainer"></div>
-            <div class="card-section" id="standingsTableContainer"></div>
-        </div>
-
-        <div id="view-worldcup" class="view-panel hidden">
-            <section class="page-title-section">
-                <h1>North American Host Hubs</h1>
-                <p>Official stadium nodes and structural capacities allocated for the 2026 matches.</p>
-            </section>
-            <div id="hostCitiesGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;"></div>
-        </div>
-
-        <div id="view-players" class="view-panel hidden">
-            <section class="page-title-section">
-                <h1>Player Production Indexes</h1>
-                <p>Live stat trackers reporting goals, assists, and metrics directly from key match nodes.</p>
-            </section>
-            <div class="dashboard-grid">
-                <div class="dashboard-main">
-                    <section class="card-section">
-                        <h2>Top Scorers (Golden Boot)</h2>
-                        <div class="table-responsive">
-                            <table class="table-custom"><thead><tr><th>Rank</th><th>Player</th><th>Squad</th><th style="text-align:right;">Goals</th></tr></thead><tbody id="scorersTableBody"></tbody></table>
-                        </div>
-                    </section>
-                </div>
-                <div class="dashboard-sidebar">
-                    <section class="card-section">
-                        <h2>Top Playmakers</h2>
-                        <div class="table-responsive">
-                            <table class="table-custom"><thead><tr><th>Player</th><th style="text-align:right;">Assists</th></tr></thead><tbody id="assistsTableBody"></tbody></table>
-                        </div>
-                    </section>
-                </div>
-            </div>
-        </div>
-
-        <div id="view-bracket" class="view-panel hidden">
-            <section class="page-title-section text-center">
-                <h1>Knockout Stage Node Architecture</h1>
-                <p>Tracking the journey from the historic Round of 32 down to the final match at MetLife Stadium.</p>
-            </section>
-            <div class="bracket-outer-scroller">
-                <div class="bracket-canvas" id="bracketCanvas"></div>
-            </div>
-        </div>
-
-    </main>
-
-    <div id="globalModal" class="modal hidden">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
-            <div id="globalModalBody"></div>
-        </div>
+    <div class="grid" id="dashboard-grid">
+        <p style="text-align: center; grid-column: 1/-1;">Loading live tournament matrices...</p>
     </div>
 
-    <footer class="footer">
-        <p>&copy; 2026 Football Atlas. High-fidelity structural array mapping the 48-team championship matrix.</p>
-    </footer>
-
     <script>
-        /* Expanded 2026 FIFA World Cup Dataset (Groups A - L Pool) */
-        const TEAMS = [
-            { id: "USA", name: "United States", code: "USA", group: "A", flag: "https://flagcdn.com/w40/us.png", rank: 12, region: "CONCACAF", stadium: "SoFi / Lumen Field", manager: "Mauricio Pochettino" },
-            { id: "MEX", name: "Mexico", code: "MEX", group: "A", flag: "https://flagcdn.com/w40/mx.png", rank: 15, region: "CONCACAF", stadium: "Estadio Azteca", manager: "Javier Aguirre" },
-            { id: "CAN", name: "Canada", code: "CAN", group: "B", flag: "https://flagcdn.com/w40/ca.png", rank: 40, region: "CONCACAF", stadium: "BC Place / BMO Field", manager: "Jesse Marsch" },
-            { id: "ARG", name: "Argentina", code: "ARG", group: "B", flag: "https://flagcdn.com/w40/ar.png", rank: 1, region: "CONMEBOL", stadium: "Estadio Monumental", manager: "Lionel Scaloni" },
-            { id: "FRA", name: "France", code: "FRA", group: "C", flag: "https://flagcdn.com/w40/fr.png", rank: 2, region: "UEFA", stadium: "Stade de France", manager: "Didier Deschamps" },
-            { id: "ENG", name: "England", code: "ENG", group: "C", flag: "https://flagcdn.com/w40/gb-eng.png", rank: 3, region: "UEFA", stadium: "Wembley Stadium", manager: "Thomas Tuchel" },
-            { id: "BRA", name: "Brazil", code: "BRA", group: "D", flag: "https://flagcdn.com/w40/br.png", rank: 4, region: "CONMEBOL", stadium: "Maracanã", manager: "Dorival Júnior" },
-            { id: "GER", name: "Germany", code: "GER", group: "D", flag: "https://flagcdn.com/w40/de.png", rank: 11, region: "UEFA", stadium: "Allianz Arena", manager: "Julian Nagelsmann" },
-            { id: "ESP", name: "Spain", code: "ESP", group: "E", flag: "https://flagcdn.com/w40/es.png", rank: 5, region: "UEFA", stadium: "Santiago Bernabéu", manager: "Luis de la Fuente" },
-            { id: "JPN", name: "Japan", code: "JPN", group: "E", flag: "https://flagcdn.com/w40/jp.png", rank: 18, region: "AFC", stadium: "Saitama Stadium", manager: "Hajime Moriyasu" },
-            { id: "MAR", name: "Morocco", code: "MAR", group: "F", flag: "https://flagcdn.com/w40/ma.png", rank: 13, region: "CAF", stadium: "Stade Ibn Batouta", manager: "Walid Regragui" },
-            { id: "POR", name: "Portugal", code: "POR", group: "F", flag: "https://flagcdn.com/w40/pt.png", rank: 7, region: "UEFA", stadium: "Estádio da Luz", manager: "Roberto Martínez" }
-        ];
+        // Utilizing a free zero-auth open sports fallback endpoint for tournament standings
+        const API_URL = 'https://worldcupjson.net/teams'; 
 
-        const MATCHES = [
-            { id: 201, home: TEAMS[0], away: TEAMS[1], homeScore: 2, awayScore: 1, status: "LIVE", minute: "68'", stage: "Group Stage", stadium: "MetLife Stadium (NJ)" },
-            { id: 202, home: TEAMS[3], away: TEAMS[6], homeScore: 1, awayScore: 2, status: "LIVE", minute: "41'", stage: "Group Stage", stadium: "Estadio Azteca (CDMX)" },
-            { id: 203, home: TEAMS[4], away: TEAMS[5], homeScore: 0, awayScore: 0, status: "SCHEDULED", minute: "18:00", stage: "Group Stage", stadium: "Mercedes-Benz Stadium (Atlanta)" },
-            { id: 204, home: TEAMS[2], away: TEAMS[8], homeScore: 0, awayScore: 0, status: "SCHEDULED", minute: "21:00", stage: "Group Stage", stadium: "BC Place (Vancouver)" }
-        ];
-
-        const PLAYERS = [
-            { name: "Kylian Mbappé", team: "France", goals: 4, assists: 2 },
-            { name: "Vinicius Júnior", team: "Brazil", goals: 3, assists: 1 },
-            { name: "Harry Kane", team: "England", goals: 3, assists: 0 },
-            { name: "Christian Pulisic", team: "United States", goals: 2, assists: 3 },
-            { name: "Lionel Messi", team: "Argentina", goals: 2, assists: 2 }
-        ];
-
-        const VENUES = [
-            { city: "New York / New Jersey", stadium: "MetLife Stadium", capacity: "82,500", role: "Final Match Host Location" },
-            { city: "Mexico City", stadium: "Estadio Azteca", capacity: "87,523", role: "Opening Match Venue Node" },
-            { city: "Los Angeles", stadium: "SoFi Stadium", capacity: "70,240", role: "US Opener Venue Portal" },
-            { city: "Atlanta", stadium: "Mercedes-Benz Stadium", capacity: "71,000", role: "Semifinal Target Venue Node" },
-            { city: "Dallas", stadium: "AT&T Stadium", capacity: "92,967", role: "Semifinal Target Venue Node" },
-            { city: "Vancouver", stadium: "BC Place", capacity: "54,500", role: "Canadian Group Stage Hub" }
-        ];
-
-        let activeGroupTab = "A";
-
-        /* Client Initialization Lifecycle */
-        document.addEventListener("DOMContentLoaded", () => {
-            initGlobalCoreLayouts();
-            renderDashboardHome();
-            generateGroupTabs();
-            runLiveEngineTicker();
-        });
-
-        function initGlobalCoreLayouts() {
-            document.getElementById("themeToggle").addEventListener("click", () => {
-                document.body.classList.toggle("light-theme");
-                const icon = document.getElementById("themeToggle").querySelector("i");
-                icon.classList.toggle("fa-moon");
-                icon.classList.toggle("fa-sun");
-            });
-            document.getElementById("menuToggle").addEventListener("click", () => {
-                document.getElementById("navMenu").classList.toggle("show");
-            });
-        }
-
-        /* Standardized View Layer Switch Routing Router */
-        function switchView(targetViewId) {
-            document.querySelectorAll(".view-panel").forEach(panel => panel.classList.add("hidden"));
-            document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
-            
-            document.getElementById(`view-${targetViewId}`).classList.remove("hidden");
-            const navLink = document.querySelector(`.nav-link[data-view="${targetViewId}"]`);
-            if (navLink) navLink.classList.add("active");
-
-            if (targetViewId === 'home') renderDashboardHome();
-            else if (targetViewId === 'matches') renderMatchesCenter();
-            else if (targetViewId === 'teams') renderTeamsMatrix();
-            else if (targetViewId === 'standings') renderCalculatedTables();
-            else if (targetViewId === 'worldcup') renderWorldCupHub();
-            else if (targetViewId === 'players') renderPlayerIndex();
-            else if (targetViewId === 'bracket') renderTournamentTree();
-
-            document.getElementById("navMenu").classList.remove("show");
-        }
-
-        /* Content Engine Matrix Rendering Targets */
-        function renderDashboardHome() {
-            const liveBox = document.getElementById("liveMatchesContainer");
-            const upBox = document.getElementById("upcomingMatchesContainer");
-            liveBox.innerHTML = ""; upBox.innerHTML = "";
-            
-            MATCHES.forEach(m => {
-                const node = buildMatchCardNode(m);
-                if (m.status === "LIVE") liveBox.appendChild(node);
-                else upBox.appendChild(node);
-            });
-
-            document.getElementById("topScorersContainer").innerHTML = PLAYERS.slice(0, 3).map(p => `
-                <div style="display:flex; justify-content:space-between; padding:0.5rem 0; border-bottom:1px solid var(--border-color);">
-                    <span><strong>${p.name}</strong> (${p.team})</span><span style="color:var(--accent);"><strong>${p.goals} G</strong></span>
-                </div>
-            `).join('');
-
-            renderFavoritesList();
-        }
-
-        function buildMatchCardNode(m) {
-            const div = document.createElement("div");
-            div.className = "match-card";
-            div.onclick = () => openMatchDrawer(m.id);
-            div.innerHTML = `
-                <div class="match-team home"><span>${m.home.name}</span><img src="${m.home.flag}" class="team-flag-logo"></div>
-                <div class="match-center-score">
-                    <div class="score-row">${m.status === 'SCHEDULED' ? 'VS' : `${m.homeScore} - ${m.awayScore}`}</div>
-                    <span class="match-status-badge ${m.status === 'LIVE' ? 'live' : ''}">${m.status === 'LIVE' ? m.minute : m.minute}</span>
-                </div>
-                <div class="match-team away"><img src="${m.away.flag}" class="team-flag-logo"><span>${m.away.name}</span></div>
-            `;
-            return div;
-        }
-
-        function renderMatchesCenter() {
-            const container = document.getElementById("matchesMainContainer");
-            const stat = document.getElementById("statusFilter").value;
-            container.innerHTML = "";
-            
-            let items = MATCHES.filter(m => stat === "all" || m.status === stat);
-            if(!items.length) { container.innerHTML = `<p class="empty-state-text">No active matches found matching the criteria.</p>`; return; }
-            items.forEach(m => container.appendChild(buildMatchCardNode(m)));
-        }
-
-        function renderTeamsMatrix() {
-            const grid = document.getElementById("teamsGrid");
-            const filter = document.getElementById("teamSearchInput").value.toLowerCase();
-            const favs = getFavoritesArray();
-            
-            let html = TEAMS.filter(t => t.name.toLowerCase().includes(filter) || t.group.toLowerCase().includes(filter)).map(t => {
-                const active = favs.includes(t.code) ? "active" : "";
-                return `
-                    <div class="profile-card" onclick="openTeamProfile('${t.code}')">
-                        <button class="fav-star-btn ${active}" onclick="event.stopPropagation(); toggleFavoriteItem('${t.code}')"><i class="fa-solid fa-star"></i></button>
-                        <img src="${t.flag}">
-                        <h3>${t.name}</h3>
-                        <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.25rem;">Group ${t.group} | Rank: #${t.rank}</p>
-                    </div>
-                `;
-            }).join('');
-            grid.innerHTML = html || `<p class="empty-state-text">No participating federations matched search parameters.</p>`;
-        }
-
-        function generateGroupTabs() {
-            const container = document.getElementById("groupTabsContainer");
-            const groups = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
-            container.innerHTML = groups.map(g => `
-                <button class="tab-btn ${g === activeGroupTab ? 'active' : ''}" onclick="switchGroupTab(this, '${g}')">Group ${g}</button>
-            `).join('');
-        }
-
-        function switchGroupTab(btn, groupLetter) {
-            document.querySelectorAll("#groupTabsContainer .tab-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            activeGroupTab = groupLetter;
-            renderCalculatedTables();
-        }
-
-        function renderCalculatedTables() {
-            const container = document.getElementById("standingsTableContainer");
-            let groupTeams = TEAMS.filter(t => t.group === activeGroupTab);
-            
-            if (!groupTeams.length) {
-                // Mock extension display calculation for empty slots
-                groupTeams = [
-                    { name: "Placeholder Country 1", flag: "https://flagcdn.com/w40/un.png", code: "P1" },
-                    { name: "Placeholder Country 2", flag: "https://flagcdn.com/w40/un.png", code: "P2" }
-                ];
+        async function fetchLiveScores() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                renderDashboard(data.groups);
+            } catch (error) {
+                console.error("Error fetching live standings data:", error);
+                document.getElementById('dashboard-grid').innerHTML = '<p style="color: #ff3b30; text-align: center; grid-column: 1/-1;">Failed to sync real-time match data. Retrying...</p>';
             }
+        }
 
-            container.innerHTML = `
-                <h3 style="margin-bottom:0.75rem; color:var(--accent);">Live Standing Architecture: Group ${activeGroupTab}</h3>
-                <table class="table-custom">
-                    <thead><tr><th>Pos</th><th>National Federation</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
-                    <tbody>
-                        ${groupTeams.map((t, idx) => `
+        function renderDashboard(groups) {
+            const grid = document.getElementById('dashboard-grid');
+            grid.innerHTML = '';
+
+            groups.forEach(group => {
+                const card = document.createElement('div');
+                card.className = 'group-card';
+
+                let tableRows = '';
+                // Sort teams automatically by points, then goal difference
+                const sortedTeams = group.teams.sort((a, b) => b.points - a.points || b.goal_differential - a.goal_differential);
+                
+                sortedTeams.forEach((team, index) => {
+                    tableRows += `
+                        <tr>
+                            <td><strong>${index + 1}</strong></td>
+                            <td>${team.country}</td>
+                            <td>${team.games_played}</td>
+                            <td>${team.goal_differential > 0 ? '+' + team.goal_differential : team.goal_differential}</td>
+                            <td><strong>${team.points}</strong></td>
+                        </tr>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <h3 class="group-title">Group ${group.letter}</h3>
+                    <table>
+                        <thead>
                             <tr>
-                                <td><b>${idx+1}</b></td>
-                                <td style="display:flex; align-items:center; gap:0.5rem;"><img src="${t.flag}" style="width:1.5rem; border:1px solid #334155;"><span>${t.name}</span></td>
-                                <td>${idx === 0 ? 1 : 0}</td><td>0</td><td>0</td><td>+${idx === 0 ? 1 : 0}</td><td><b>${idx === 0 ? 3 : 0}</b></td>
+                                <th>Pos</th>
+                                <th>Team</th>
+                                <th>P</th>
+                                <th>GD</th>
+                                <th>Pts</th>
                             </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            `;
+                        </thead>
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                `;
+                grid.appendChild(card);
+            });
         }
 
-        function renderWorldCupHub() {
-            document.getElementById("hostCitiesGrid").innerHTML = VENUES.map(v => `
-                <div class="card-section" style="margin:0;">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                        <strong>${v.city}</strong>
-                        <span style="font-size:0.75rem; background:var(--bg-hover); padding:2px 6px; border-radius:4px; color:var(--accent); font-weight:bold;">${v.capacity} seats</span>
-                    </div>
-                    <div style="font-size:0.85rem; color:var(--text-primary); margin-top:0.25rem;">${v.stadium}</div>
-                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem; font-style:italic;">${v.role}</div>
-                </div>
-            `).join('');
-        }
-
-        function renderPlayerIndex() {
-            document.getElementById("scorersTableBody").innerHTML = [...PLAYERS].sort((a,b) => b.goals - a.goals).map((p, i) => `
-                <tr><td>${i+1}</td><td><b>${p.name}</b></td><td>${p.team}</td><td style="text-align:right; color:var(--accent);"><b>${p.goals}</b></td></tr>
-            `).join('');
-
-            document.getElementById("assistsTableBody").innerHTML = [...PLAYERS].sort((a,b) => b.assists - a.assists).map(p => `
-                <tr><td><b>${p.name}</b> (${p.team})</td><td style="text-align:right; color:var(--accent); font-weight:bold;">${p.assists}</td></tr>
-            `).join('');
-        }
-
-        function renderTournamentTree() {
-            // High-fidelity structural blueprint of the later stages of the expanded knockout bracket
-            document.getElementById("bracketCanvas").innerHTML = `
-                <div class="bracket-round-column">
-                    <h3>Quarterfinals</h3>
-                    <div class="bracket-match-node">
-                        <div class="bracket-node-team winner"><span><img src="${TEAMS[0].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[0].code}</span><b>3</b></div>
-                        <div class="bracket-node-team"><span><img src="${TEAMS[5].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[5].code}</span><b>2</b></div>
-                    </div>
-                    <div class="bracket-match-node">
-                        <div class="bracket-node-team winner"><span><img src="${TEAMS[3].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[3].code}</span><b>1 (4)</b></div>
-                        <div class="bracket-node-team"><span><img src="${TEAMS[6].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[6].code}</span><b>1 (2)</b></div>
-                    </div>
-                </div>
-                <div class="bracket-round-column">
-                    <h3>Semifinals</h3>
-                    <div class="bracket-match-node">
-                        <div class="bracket-node-team"><span><img src="${TEAMS[0].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[0].code}</span><b>-</b></div>
-                        <div class="bracket-node-team"><span><img src="${TEAMS[3].flag}" style="width:1.2rem; margin-right:4px;"> ${TEAMS[3].code}</span><b>-</b></div>
-                    </div>
-                </div>
-                <div class="bracket-round-column">
-                    <h3>World Cup Final</h3>
-                    <div class="bracket-match-node" style="border: 2px solid #eab308;">
-                        <div class="bracket-node-team" style="background:rgba(234,179,8,0.1); padding:0.75rem;"><span>TBD Semifinal 1 Winner</span><b>-</b></div>
-                        <div class="bracket-node-team" style="background:rgba(234,179,8,0.1); padding:0.75rem;"><span>TBD Semifinal 2 Winner</span><b>-</b></div>
-                    </div>
-                </div>
-            `;
-        }
-
-        /* Persistent Favorites Storage Systems */
-        function getFavoritesArray() { return JSON.parse(localStorage.getItem("atlas-wc-favs")) || []; }
-        function toggleFavoriteItem(code) {
-            let favs = getFavoritesArray();
-            favs = favs.includes(code) ? favs.filter(c => c !== code) : [...favs, code];
-            localStorage.setItem("atlas-wc-favs", JSON.stringify(favs));
-            if(!document.getElementById("view-teams").classList.contains("hidden")) renderTeamsMatrix();
-            else renderFavoritesList();
-        }
-
-        function renderFavoritesList() {
-            const box = document.getElementById("favoritesContainer");
-            const favs = getFavoritesArray();
-            if(!favs.length) { box.innerHTML = `<p class="empty-state-text">Star teams on the index to track them here.</p>`; return; }
-            box.innerHTML = TEAMS.filter(t => favs.includes(t.code)).map(t => `
-                <div class="match-card" style="grid-template-columns: auto 1fr; gap:1rem; margin-bottom:0.5rem;">
-                    <img src="${t.flag}" class="team-flag-logo"><span><b>${t.name}</b> [Group ${t.group}]</span>
-                </div>
-            `).join('');
-        }
-
-        /* Live Engine Modal Display Components */
-        function openMatchDrawer(id) {
-            const m = MATCHES.find(match => match.id === id);
-            document.getElementById("globalModalBody").innerHTML = `
-                <div style="text-align:center;">
-                    <span class="badge badge-gold">${m.stage}</span>
-                    <h2 style="margin: 1rem 0;">${m.home.name} vs ${m.away.name}</h2>
-                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;"><i class="fa-solid fa-location-dot"></i> ${m.stadium}</p>
-                    <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; justify-content:space-around; font-weight:bold;">
-                        <div>Possession: 52% - 48%</div><div>Shots: 14 - 11</div>
-                    </div>
-                </div>
-            `;
-            document.getElementById("globalModal").classList.remove("hidden");
-        }
-
-        function openTeamProfile(code) {
-            const team = TEAMS.find(t => t.code === code);
-            document.getElementById("globalModalBody").innerHTML = `
-                <div style="text-align:center;">
-                    <img src="${team.flag}" style="width:4.5rem; margin-bottom:1rem; border:1px solid #334155; border-radius:4px;">
-                    <h2>${team.name} Technical Profile</h2>
-                    <p style="color:var(--text-muted); margin-top:0.5rem;">Manager Node: ${team.manager}</p>
-                    <p style="color:var(--text-muted); font-size:0.85rem;">Confederation Matrix: ${team.region} | Global Rank: #${team.rank}</p>
-                </div>
-            `;
-            document.getElementById("globalModal").classList.remove("hidden");
-        }
-
-        function closeModal() { document.getElementById("globalModal").classList.add("hidden"); }
-        function runLiveEngineTicker() { setInterval(() => { const timer = document.getElementById("refreshTimer"); if (timer) timer.textContent = `Live Sync Active: ${new Date().toLocaleTimeString()}`; }, 30000); }
+        // Run immediately on page load
+        fetchLiveScores();
+        // Constantly poll the sports API pipeline background every 60 seconds completely hands-free
+        setInterval(fetchLiveScores, 60000);
     </script>
 </body>
 </html>
